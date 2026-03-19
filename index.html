@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoExpress - Registro y Pedidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans">
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl pb-10">
+        
+        <header class="bg-blue-700 p-6 text-white text-center rounded-b-3xl shadow-lg">
+            <h1 class="text-3xl font-black tracking-tighter">MOTO<span class="text-yellow-400">EXPRESS</span></h1>
+            <p class="text-xs opacity-80 uppercase tracking-widest">Logística Eficiente a tu Puerta</p>
+        </header>
+
+        <section id="section-register" class="p-6 space-y-4">
+            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                <h2 class="font-bold text-blue-900 mb-3"><i class="fas fa-user-plus mr-2"></i>Crea tu cuenta</h2>
+                <div class="space-y-3">
+                    <input type="text" id="reg-nombre" placeholder="Nombre Completo" class="w-full p-3 rounded-xl border">
+                    <input type="tel" id="reg-tel" placeholder="WhatsApp (10 dígitos)" class="w-full p-3 rounded-xl border">
+                    <input type="text" id="reg-calle" placeholder="Calle y Número" class="w-full p-3 rounded-xl border">
+                    <input type="text" id="reg-colonia" placeholder="Colonia y Ciudad" class="w-full p-3 rounded-xl border">
+                    <input type="password" id="reg-pass" placeholder="Contraseña" class="w-full p-3 rounded-xl border">
+                </div>
+                <button onclick="validarPorWA()" class="w-full mt-4 bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition">
+                    REGISTRAR Y VALIDAR EN WA
+                </button>
+            </div>
+            <p class="text-center text-sm text-gray-500">¿Ya tienes cuenta? <a href="#" onclick="showLogin()" class="text-blue-600 font-bold">Inicia Sesión</a></p>
+        </section>
+
+        <section id="section-app" class="hidden p-6 space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-800">Hola, <span id="user-display">Usuario</span></h2>
+                <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">Usuario Verificado</span>
+            </div>
+
+            <div class="space-y-4">
+                <select id="tipo-servicio" class="w-full p-4 rounded-2xl border-2 border-blue-500 font-bold text-blue-900 bg-blue-50">
+                    <option value="comida">🍔 Recolección de Comida</option>
+                    <option value="mercancia">📦 Recolección de Mercancía</option>
+                    <option value="servicio">💳 Pago de Servicio</option>
+                </select>
+
+                <div id="campos-dinamicos" class="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+                    <input type="text" id="establecimiento" placeholder="Establecimiento / Sucursal" class="w-full p-3 rounded-xl border">
+                    <textarea id="detalles" placeholder="Detalles del pedido/servicio..." class="w-full p-3 rounded-xl border"></textarea>
+                    <input type="number" id="monto" placeholder="Monto aproximado $" class="w-full p-3 rounded-xl border">
+                    
+                    <select id="metodo-pago" class="w-full p-3 rounded-xl border bg-white">
+                        <option value="efectivo">Efectivo al repartidor</option>
+                        <option value="transferencia">Transferencia Bancaria</option>
+                    </select>
+                </div>
+
+                <button onclick="enviarPedido()" class="w-full bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-xl hover:bg-blue-800 active:scale-95 transition">
+                    CONFIRMAR SOLICITUD
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // URL de tu Google Apps Script (Sustituye aquí)
+        const SCRIPT_URL = "TU_URL_DE_APPS_SCRIPT_AQUI";
+
+        function validarPorWA() {
+            const nombre = document.getElementById('reg-nombre').value;
+            const tel = document.getElementById('reg-tel').value;
+            const codigo = Math.floor(1000 + Math.random() * 9000); // Código aleatorio
+            
+            if(!nombre || !tel) return alert("Llena los datos básicos");
+
+            const mensaje = `Hola MotoExpress, mi código de validación es: ME-${codigo}. Mi nombre es ${nombre}.`;
+            window.open(`https://wa.me/TU_NUMERO_DE_WA?text=${encodeURIComponent(mensaje)}`);
+            
+            // Simulación: Después de validar, mostramos la app
+            alert("Una vez que envíes el mensaje, podrás usar la app.");
+            document.getElementById('section-register').classList.add('hidden');
+            document.getElementById('section-app').classList.remove('hidden');
+            document.getElementById('user-display').innerText = nombre;
+        }
+
+        async function enviarPedido() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerText = "Enviando...";
+
+            const datos = {
+                tipo_servicio: document.getElementById('tipo-servicio').value,
+                nombre: document.getElementById('user-display').innerText,
+                telefono: document.getElementById('reg-tel').value,
+                direccion: document.getElementById('reg-calle').value + ", " + document.getElementById('reg-colonia').value,
+                establecimiento: document.getElementById('establecimiento').value,
+                detalles: document.getElementById('detalles').value,
+                monto: document.getElementById('monto').value,
+                metodo_pago: document.getElementById('metodo-pago').value
+            };
+
+            try {
+                // Envío real a Google Sheets
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify(datos)
+                });
+
+                alert("✅ ¡Pedido recibido! MotoExpress está en camino.");
+                // Reset de campos
+                document.getElementById('detalles').value = "";
+                document.getElementById('monto').value = "";
+            } catch (e) {
+                alert("Error al conectar con el servidor.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "CONFIRMAR SOLICITUD";
+            }
+        }
+    </script>
+</body>
+</html>
